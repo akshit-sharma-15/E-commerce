@@ -22,3 +22,19 @@ services:
         value: gemini-3.5-flash-lite
       - key: CORS_ORIGIN
         sync: false
+
+  - type: web
+    name: nike-agentic-mcp-server
+    runtime: node
+    plan: free
+    rootDir: nike-agentic-admin/mcp-server
+    buildCommand: npm install
+    startCommand: node index.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NIKE_ADMIN_URL
+        sync: false
+      - key: NIKE_AGENT_API_KEY
+        sync: false
