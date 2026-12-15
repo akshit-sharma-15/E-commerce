@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nike-agentic-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nike_admin
+      POSTGRES_PASSWORD: nike_dev_password
+      POSTGRES_DB: nike_agentic_admin
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nike_admin -d nike_agentic_admin"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:

@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  ANALYST
+}
+
+enum ProductCategory {
+  Footwear
+  Apparel
+  Accessories
+}
+
+enum ProductStatus {
+  ACTIVE
+  DRAFT
+  OUT_OF_STOCK
+}
+
+enum SaleChannel {
+  D2C_WEB
+  NIKE_APP
+  WHOLESALE
+}
+
+enum AgentRole {
+  agent_readonly
+  agent_manager
+}
+
+enum ActorType {
+  HUMAN
+  AGENT
+  AI_PROMPT
+}
+
+enum AuditStatus {
+  SUCCESS
+  DENIED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         UserRole
+  createdAt    DateTime @default(now())
+}
+
+model Product {
+  id                String          @id @default(cuid())
+  sku               String          @unique
+  name              String
+  category          ProductCategory
+  price             Float
+  stock             Int
+  lowStockThreshold Int             @default(15)
+  status            ProductStatus   @default(ACTIVE)
+  updatedAt         DateTime        @updatedAt
+  createdAt         DateTime        @default(now())
+  sales             Sale[]
+}
+
+model Sale {
+  id          String      @id @default(cuid())
+  orderCode   String      @unique
+  productId   String
+  product     Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity    Int
+  totalAmount Float
+  channel     SaleChannel
+  soldAt      DateTime    @default(now())
+}
+
+model AgentKey {
+  id         String    @id @default(cuid())
+  name       String
+  keyPrefix  String
+  keyHash    String    @unique
+  demoKey    String?
+  role       AgentRole
+  isActive   Boolean   @default(true)
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+}
+
+model AuditLog {
+  id              String      @id @default(cuid())
+  actorType       ActorType
+  actorIdentifier String
+  action          String
+  targetSku       String?
+  status          AuditStatus
+  details         String?
+  createdAt       DateTime    @default(now())
+}

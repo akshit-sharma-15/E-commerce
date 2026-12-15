@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "nike-agentic-admin": {
+      "command": "node",
+      "args": ["c:/Users/akshi/Desktop/rabbit ai/E-commerce/nike-agentic-admin/mcp-server/index.js"],
+      "env": {
+        "NIKE_ADMIN_URL": "http://localhost:4000",
+        "NIKE_AGENT_API_KEY": "nk_agent_mgr_demo_9f4b2a1c8e7d6031"
+      }
+    }
+  }
+}

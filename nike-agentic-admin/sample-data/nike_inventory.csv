@@ -1,0 +1,7 @@
+sku,name,category,price,stock,lowStockThreshold,status
+NK-001,Air Force 1 '07,Footwear,115.00,65,15,ACTIVE
+NK-004,Nike Dunk Low Retro,Footwear,115.00,42,15,ACTIVE
+NK-009,Tech Fleece Windrunner,Apparel,145.00,28,12,ACTIVE
+NK-021,Air Max Dn8,Footwear,190.00,34,12,ACTIVE
+NK-022,Nike Pro Dri-FIT Tight Top,Apparel,45.00,50,15,ACTIVE
+NK-023,Nike Everyday Plus Crew Socks (6-Pack),Accessories,28.00,110,25,ACTIVE
