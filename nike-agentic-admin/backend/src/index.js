@@ -47,6 +47,8 @@ export function createApp() {
   );
   app.use(express.json({ limit: '5mb' }));
 
+  app.get('/', (_req, res) => { res.status(200).json({ status: 'ok', service: 'nike-agentic-backend' }); });
+
   app.get('/api/health', (_req, res) => {
     res.json({
       status: 'ok',
