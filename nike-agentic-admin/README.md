@@ -35,11 +35,14 @@ npm install
 npm run dev
 ```
 
-### 4. MCP v2 Server
+### 4. MCP v2 Server (Remote HTTP `/mcp` on Render or Local `--stdio`)
 ```bash
 cd mcp-server
 npm install
 # Configure NIKE_ADMIN_URL and NIKE_AGENT_API_KEY (see mcp.json)
+# Local stdio mode (Claude Desktop / Cursor):
+node index.js --stdio
+# Remote HTTP mode (Render Web Service, exposes /health and /mcp):
 node index.js
 ```
 

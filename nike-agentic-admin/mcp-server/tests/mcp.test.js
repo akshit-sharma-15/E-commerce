@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { InMemoryTransport } from '@modelcontextprotocol/server';
-import { NikeAgentHttpClient, createNikeMcpServer } from '../index.js';
+import { NikeAgentHttpClient, createNikeMcpServer, startHttpServer } from '../index.js';
 
 test('NikeAgentHttpClient performs strict token exchange and caches Bearer JWT', async () => {
   const calls = [];
@@ -136,4 +136,41 @@ test('MCP v2 server handles initialize, tools/list, and tools/call over InMemory
   assert.match(updResp.result.content[0].text, /Insufficient agent scope/);
 
   await server.close();
+});
+
+test('MCP v2 HTTP server exposes /health and /mcp endpoints for Render', async () => {
+  const httpServer = startHttpServer({ port: 0, host: '127.0.0.1' });
+  await new Promise((resolve) => httpServer.once('listening', resolve));
+  const { port } = httpServer.address();
+
+  try {
+    const healthRes = await fetch(`http://127.0.0.1:${port}/health`);
+    assert.equal(healthRes.status, 200);
+    const healthData = await healthRes.json();
+    assert.equal(healthData.status, 'ok');
+    assert.equal(healthData.endpoints.mcp, '/mcp');
+
+    const mcpRes = await fetch(`http://127.0.0.1:${port}/mcp`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2025-03-26',
+          capabilities: {},
+          clientInfo: { name: 'render-health-probe', version: '1.0.0' },
+        },
+      }),
+    });
+    assert.equal(mcpRes.status, 200);
+    const bodyText = await mcpRes.text();
+    assert.match(bodyText, /nike-agentic-admin-mcp/);
+  } finally {
+    await new Promise((resolve) => httpServer.close(resolve));
+  }
 });
