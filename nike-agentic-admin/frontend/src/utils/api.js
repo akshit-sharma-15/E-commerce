@@ -1,6 +1,21 @@
 const TOKEN_KEY = 'nike_admin_jwt';
 const USER_KEY = 'nike_admin_user';
 
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
+export function apiUrl(path) {
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+export function getPublicBackendBaseUrl() {
+  if (API_BASE_URL) return API_BASE_URL;
+  if (typeof window !== 'undefined') {
+    return window.location.origin.replace(':5173', ':4000');
+  }
+  return 'http://localhost:4000';
+}
+
 export function getStoredToken() {
   return localStorage.getItem(TOKEN_KEY);
 }
@@ -34,7 +49,7 @@ export async function apiFetch(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(path, {
+  const res = await fetch(apiUrl(path), {
     ...options,
     headers,
   });

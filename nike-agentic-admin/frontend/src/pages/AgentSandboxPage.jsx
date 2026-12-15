@@ -9,7 +9,7 @@ import {
   Plus,
   RefreshCw,
 } from 'lucide-react';
-import { apiFetch } from '../utils/api';
+import { apiFetch, apiUrl, getPublicBackendBaseUrl } from '../utils/api';
 import { can, PERMISSIONS } from '../utils/rbac';
 import { useToast } from '../context/ToastContext';
 
@@ -92,7 +92,7 @@ export default function AgentSandboxPage({ userRole, onInventoryMutated }) {
       return null;
     }
     const start = performance.now();
-    const res = await fetch('/api/agent/login', {
+    const res = await fetch(apiUrl('/api/agent/login'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ apiKey }),
@@ -119,7 +119,7 @@ export default function AgentSandboxPage({ userRole, onInventoryMutated }) {
   async function callEndpoint(ep, overrideToken) {
     const token = overrideToken ?? agentJwt;
     const start = performance.now();
-    const res = await fetch(ep.path, {
+    const res = await fetch(apiUrl(ep.path), {
       method: ep.method,
       headers: {
         'Content-Type': 'application/json',
@@ -188,7 +188,7 @@ export default function AgentSandboxPage({ userRole, onInventoryMutated }) {
   }
 
   function buildCurl(ep) {
-    const baseUrl = window.location.origin.replace(':5173', ':4000');
+    const baseUrl = getPublicBackendBaseUrl();
     const tokenPlaceholder = agentJwt || '<AGENT_BEARER_JWT>';
     if (ep.method === 'POST') {
       const compactBody = updateBody.replace(/\s+/g, ' ').trim();
@@ -198,7 +198,7 @@ export default function AgentSandboxPage({ userRole, onInventoryMutated }) {
   }
 
   function buildLoginCurl() {
-    const baseUrl = window.location.origin.replace(':5173', ':4000');
+    const baseUrl = getPublicBackendBaseUrl();
     const key = selectedApiKey || '<AGENT_API_KEY>';
     return `curl -X POST "${baseUrl}/api/agent/login" -H "Content-Type: application/json" -d '{"apiKey":"${key}"}'`;
   }

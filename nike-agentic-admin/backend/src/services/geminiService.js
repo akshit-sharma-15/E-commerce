@@ -101,7 +101,16 @@ const FUNCTION_DECLARATIONS = [
 
 function matchProductFromPrompt(prompt, products) {
   const upperPrompt = prompt.toUpperCase();
-  const skuMatch = upperPrompt.match(/\bNK-\d{3,4}\b/);
+  // Match any existing SKU directly from the live catalog first (supports NK-001, NIKE-002, etc.)
+  const directSkuProduct = products.find((p) => {
+    const skuUpper = p.sku.toUpperCase();
+    return new RegExp(`\\b${skuUpper.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(upperPrompt);
+  });
+  if (directSkuProduct) {
+    return { sku: directSkuProduct.sku, product: directSkuProduct };
+  }
+
+  const skuMatch = upperPrompt.match(/\b(?:NK|NIKE)-[A-Z0-9]+\b/);
   if (skuMatch) {
     const bySku = products.find((p) => p.sku.toUpperCase() === skuMatch[0]);
     if (bySku) return { sku: bySku.sku, product: bySku };
@@ -184,7 +193,21 @@ export function parseFallbackIntent(prompt, products) {
   // 5. Stock update intent
   if (/\b(add|increase|restock|subtract|reduce|remove|set|update)\b/.test(lower)) {
     const matched = matchProductFromPrompt(text, products);
-    const numMatch = text.match(/\b(\d+)\b(?:\s*units?)?/i);
+    // Strip matched product name and SKU before extracting the quantity so numbers in names (e.g. "Revolution 7") are not mistaken for quantity
+    let stripped = text;
+    if (matched.product?.name) {
+      stripped = stripped.replace(
+        new RegExp(matched.product.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'),
+        ' '
+      );
+    }
+    if (matched.sku) {
+      stripped = stripped.replace(
+        new RegExp(matched.sku.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'),
+        ' '
+      );
+    }
+    const numMatch = stripped.match(/\b(\d+)\b(?:\s*(?:units?|pieces?|pcs?))?/i);
     if (matched.sku && numMatch) {
       const qty = Number(numMatch[1]);
       if (/\b(set|to)\b/.test(lower) && !/\b(add|increase|restock|reduce|subtract)\b/.test(lower)) {

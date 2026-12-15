@@ -10,6 +10,7 @@ import {
   requireAgentScope,
 } from '../src/middleware/auth.js';
 import { parseFallbackIntent, buildGroundedDashboardConfig } from '../src/services/geminiService.js';
+import { isTransientPrismaError } from '../src/db/prisma.js';
 
 function createMockRes() {
   return {
@@ -125,7 +126,19 @@ test('Fallback intent router and grounded dashboard builder work deterministical
   const sampleProducts = [
     { sku: 'NK-001', name: "Air Force 1 '07", category: 'Footwear', stock: 58, lowStockThreshold: 15 },
     { sku: 'NK-019', name: 'Nike Elemental Backpack (21L)', category: 'Accessories', stock: 7, lowStockThreshold: 15 },
+    { sku: 'NIKE-002', name: 'Nike Revolution 7', category: 'Footwear', stock: 40, lowStockThreshold: 10 },
   ];
+
+  const revIntent = parseFallbackIntent('add Nike Revolution 7 2 piece', sampleProducts);
+  assert.deepEqual(revIntent, {
+    name: 'update_product_stock',
+    args: { sku: 'NIKE-002', deltaOrAbsolute: 2, mode: 'delta' },
+  });
+
+  assert.equal(
+    isTransientPrismaError({ code: 'P1001', message: "Can't reach database server" }),
+    true
+  );
 
   const addIntent = parseFallbackIntent('Add 40 units to Air Force 1', sampleProducts);
   assert.deepEqual(addIntent, {
